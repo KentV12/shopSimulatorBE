@@ -14,7 +14,7 @@ public class Purchase {
     private String username;
     private double price;
 
-    public Purchase(int id, String username, String itemName, double price) {
+    public Purchase(int id, String username, double price) {
         this.id = id;
         this.username = username;
         this.price = price;
@@ -27,7 +27,7 @@ public class Purchase {
         return price;
     }
 
-    public void setPrice(int price) {
+    public void setPrice(double price) {
         this.price = price;
     }
 

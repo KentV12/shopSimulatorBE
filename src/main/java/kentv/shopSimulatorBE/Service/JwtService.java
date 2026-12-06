@@ -5,6 +5,7 @@ import io.jsonwebtoken.Jwts;
 import io.jsonwebtoken.SignatureAlgorithm;
 import io.jsonwebtoken.io.Decoders;
 import io.jsonwebtoken.security.Keys;
+import org.springframework.beans.factory.annotation.Value;
 import org.springframework.security.core.userdetails.UserDetails;
 import org.springframework.stereotype.Component;
 
@@ -16,9 +17,12 @@ import java.util.function.Function;
 
 @Component
 public class JwtService {
-    // contains JWT-related methods
 
-    private final String SECRET = "NVh0F3Y6cQHp/V/l5rAJEQAlqqrw5CZnkTZgVlxxV4UL+SCQIc5wAX+nDpZfhr+y";
+    @Value("${jwt.secret:NVh0F3Y6cQHp/V/l5rAJEQAlqqrw5CZnkTZgVlxxV4UL+SCQIc5wAX+nDpZfhr+y}")
+    private String secret;
+
+    @Value("${jwt.expiration-ms:18000000}")
+    private long expirationMs;
 
     public String extractUsername(String token) {
         return extractClaim(token, Claims::getSubject);
@@ -57,16 +61,18 @@ public class JwtService {
     }
 
     private String createToken(Map<String, Object> claims, String username) {
+        long now = System.currentTimeMillis();
         return Jwts.builder()
-                .setClaims(claims) // claim contains header, payload, verify signature -> check jwt.io
+                .setClaims(claims)
                 .setSubject(username)
-                .setIssuedAt(new Date(System.currentTimeMillis()))
-                .setExpiration(new Date(System.currentTimeMillis()+1000*60*300))
-                .signWith(getSignKey(), SignatureAlgorithm.HS256).compact();
+                .setIssuedAt(new Date(now))
+                .setExpiration(new Date(now + expirationMs))
+                .signWith(getSignKey(), SignatureAlgorithm.HS256)
+                .compact();
     }
 
     private Key getSignKey() {
-        byte[] keyBytes = Decoders.BASE64.decode(SECRET);
+        byte[] keyBytes = Decoders.BASE64.decode(secret);
         return Keys.hmacShaKeyFor(keyBytes);
     }
 

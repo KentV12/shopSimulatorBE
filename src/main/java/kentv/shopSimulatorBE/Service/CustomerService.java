@@ -15,12 +15,11 @@ public class CustomerService {
     @Autowired
     private PasswordEncoder passwordEncoder;
 
-    public void loginCustomer(Customer customer) {
-
+    public boolean existsByUsername(String username) {
+        return customerRepository.findByUsername(username).isPresent();
     }
 
-    public void addCustomer (Customer customer) {
-        System.out.println("registering " + customer.getUsername());
+    public void addCustomer(Customer customer) {
         customer.setPassword(passwordEncoder.encode(customer.getPassword()));
         customerRepository.save(customer);
     }
